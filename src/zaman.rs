@@ -11,7 +11,8 @@ pub const EN_AZ: f64 = 60.0;
 pub const EN_COK: f64 = 2.0 * YIL;
 
 /// "12 saat", "45g", "1.5 yil", "3" (birimsiz = gün) gibi bir girdiyi saniyeye çevirir.
-/// Birim, ilk harfine göre tanınır: s(aat), d(akika), g(ün), h(afta), a(y), y(ıl).
+/// Birim önekiyle tanınır, Türkçe ve İngilizce: saat/hour, dakika/min, gün/day,
+/// hafta/week, ay/month, yıl/year (ör. "12s", "45g", "2w", "3mo").
 pub fn coz(girdi: &str) -> Option<f64> {
     let girdi = girdi.trim().to_lowercase().replace(',', ".");
     let sayi_sonu = girdi
@@ -19,17 +20,18 @@ pub fn coz(girdi: &str) -> Option<f64> {
         .unwrap_or(girdi.len());
     let sayi: f64 = girdi[..sayi_sonu].parse().ok()?;
     let b = girdi[sayi_sonu..].trim();
-    let birim = if b.is_empty() || b.starts_with('g') {
+    let ile = |onekler: &[&str]| onekler.iter().any(|o| b.starts_with(o));
+    let birim = if b.is_empty() || ile(&["g", "d"]) && !ile(&["dk", "dak"]) {
         GUN
-    } else if b.starts_with("da") || b.starts_with("dk") {
+    } else if ile(&["dk", "dak", "min"]) {
         60.0
-    } else if b.starts_with('s') {
+    } else if ile(&["s", "ho", "hr"]) {
         SAAT
-    } else if b.starts_with('h') {
+    } else if ile(&["h", "w"]) {
         HAFTA
-    } else if b.starts_with('a') {
+    } else if ile(&["a", "mo"]) {
         AY
-    } else if b.starts_with('y') {
+    } else if ile(&["y"]) {
         YIL
     } else {
         return None;
@@ -72,6 +74,12 @@ mod tests {
         assert_eq!(coz("1,5 yıl"), Some(1.5 * YIL));
         assert_eq!(coz("30 dakika"), Some(30.0 * 60.0));
         assert_eq!(coz("10 yil"), Some(EN_COK));
+        assert_eq!(coz("12 hours"), Some(12.0 * SAAT));
+        assert_eq!(coz("45 days"), Some(45.0 * GUN));
+        assert_eq!(coz("2 weeks"), Some(2.0 * HAFTA));
+        assert_eq!(coz("3 months"), Some(3.0 * AY));
+        assert_eq!(coz("1.5 years"), Some(1.5 * YIL));
+        assert_eq!(coz("30 min"), Some(30.0 * 60.0));
         assert_eq!(coz(""), None);
         assert_eq!(coz("abc"), None);
         assert_eq!(coz("0"), None);

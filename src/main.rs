@@ -200,7 +200,7 @@ async fn main() {
         );
         let yardim = match &hiz_girdisi {
             Some(metin) => format!(
-                "hiz gir (gercek 1 sn'de): {metin}_   ornek: 12 saat, 45 gun, 2 ay, 1.5 yil   Enter / Esc"
+                "hiz gir (1 sn'de): {metin}_   ornek: 12 saat, 45 gun, 1.5 yil, 3 months   Enter/Esc"
             ),
             None => "hiz: 1-9 / + -   elle gir: Enter   duraklat: bosluk".to_string(),
         };
