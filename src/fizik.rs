@@ -137,4 +137,27 @@ mod tests {
         println!("Euler {euler:.3e}, Verlet {verlet:.3e}");
         assert!(euler > 10.0 * verlet);
     }
+
+    /// README grafiği için veri: `cargo test --release -- --ignored enerji_csv`
+    /// target/enerji.csv dosyasına günlük |dE/E0| değerlerini yazar.
+    #[test]
+    #[ignore]
+    fn enerji_csv() {
+        let mut satirlar = vec!["gun,euler,verlet".to_string()];
+        let mut durum = [gunes_sistemi(), gunes_sistemi()];
+        let mut ivme = [vec![DVec3::ZERO; 9], vec![DVec3::ZERO; 9]];
+        ivmeleri_hesapla(&durum[0], &mut ivme[0]);
+        ivmeleri_hesapla(&durum[1], &mut ivme[1]);
+        let e0 = toplam_enerji(&durum[0]);
+        let gunluk = (86400.0 / DT) as usize;
+        for gun in 1..=365 {
+            for _ in 0..gunluk {
+                euler_adimi(&mut durum[0], &mut ivme[0], DT);
+                verlet_adimi(&mut durum[1], &mut ivme[1], DT);
+            }
+            let s = |c: &[Gezegen]| ((toplam_enerji(c) - e0) / e0).abs();
+            satirlar.push(format!("{gun},{:e},{:e}", s(&durum[0]), s(&durum[1])));
+        }
+        std::fs::write("target/enerji.csv", satirlar.join("\n")).unwrap();
+    }
 }
