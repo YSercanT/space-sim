@@ -77,3 +77,64 @@ pub fn toplam_enerji(cisimler: &[Gezegen]) -> f64 {
 pub fn toplam_momentum(cisimler: &[Gezegen]) -> DVec3 {
     cisimler.iter().map(|c| c.kutle * c.hiz).sum()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DT: f64 = 600.0;
+    const BIR_YIL: f64 = 365.25 * 86400.0;
+
+    /// Eski yöntem (yarı-örtük Euler), yalnızca kıyas için.
+    fn euler_adimi(cisimler: &mut [Gezegen], ivmeler: &mut [DVec3], dt: f64) {
+        ivmeleri_hesapla(cisimler, ivmeler);
+        for (c, a) in cisimler.iter_mut().zip(ivmeler.iter()) {
+            c.hiz += *a * dt;
+            c.konum += c.hiz * dt;
+        }
+    }
+
+    /// Bir yıl simüle eder (dt = 600 s; ölçülen: Verlet ~1e-11, Euler ~5e-8), adımlar boyunca görülen en büyük göreli enerji sapmasını döner.
+    fn en_buyuk_sapma(adim: fn(&mut [Gezegen], &mut [DVec3], f64)) -> f64 {
+        let mut cisimler = gunes_sistemi();
+        let mut ivmeler = vec![DVec3::ZERO; cisimler.len()];
+        ivmeleri_hesapla(&cisimler, &mut ivmeler);
+        let e0 = toplam_enerji(&cisimler);
+        let mut en_buyuk = 0.0_f64;
+        for _ in 0..(BIR_YIL / DT) as usize {
+            adim(&mut cisimler, &mut ivmeler, DT);
+            en_buyuk = en_buyuk.max(((toplam_enerji(&cisimler) - e0) / e0).abs());
+        }
+        en_buyuk
+    }
+
+    #[test]
+    fn verlet_enerjiyi_korur() {
+        let sapma = en_buyuk_sapma(verlet_adimi);
+        println!("Verlet en büyük |dE/E0| = {sapma:.3e}");
+        assert!(sapma < 1e-10, "enerji sapması çok büyük: {sapma:e}");
+    }
+
+    #[test]
+    fn momentum_korunur() {
+        let mut cisimler = gunes_sistemi();
+        let mut ivmeler = vec![DVec3::ZERO; cisimler.len()];
+        ivmeleri_hesapla(&cisimler, &mut ivmeler);
+        // Ölçek: tek bir gezegenin (Dünya) momentumu
+        let olcek = cisimler[3].kutle * cisimler[3].hiz.length();
+        assert!(toplam_momentum(&cisimler).length() / olcek < 1e-12);
+        for _ in 0..(BIR_YIL / DT) as usize {
+            verlet_adimi(&mut cisimler, &mut ivmeler, DT);
+        }
+        let p = toplam_momentum(&cisimler).length();
+        assert!(p / olcek < 1e-9, "momentum kaydı: {:e}", p / olcek);
+    }
+
+    #[test]
+    fn euler_verletten_kotu() {
+        let euler = en_buyuk_sapma(euler_adimi);
+        let verlet = en_buyuk_sapma(verlet_adimi);
+        println!("Euler {euler:.3e}, Verlet {verlet:.3e}");
+        assert!(euler > 10.0 * verlet);
+    }
+}
