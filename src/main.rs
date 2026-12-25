@@ -18,17 +18,17 @@ async fn main() {
     let materyal = shader::materyal_olustur();
 
     let textureler: Vec<Texture2D> = vec![
-        load_texture("assets/2k_sun.png").await.unwrap(),
-        load_texture("assets/2k_mercury.png").await.unwrap(),
-        load_texture("assets/2k_venus.png").await.unwrap(),
-        load_texture("assets/2k_earth.png").await.unwrap(),
-        load_texture("assets/2k_mars.png").await.unwrap(),
-        load_texture("assets/2k_jupiter.png").await.unwrap(),
-        load_texture("assets/2k_saturn.png").await.unwrap(),
-        load_texture("assets/2k_uranus.png").await.unwrap(),
-        load_texture("assets/2k_neptune.png").await.unwrap(),
+        load_texture("assets/1k_sun.png").await.unwrap(),
+        load_texture("assets/1k_mercury.png").await.unwrap(),
+        load_texture("assets/1k_venus.png").await.unwrap(),
+        load_texture("assets/1k_earth.png").await.unwrap(),
+        load_texture("assets/1k_mars.png").await.unwrap(),
+        load_texture("assets/1k_jupiter.png").await.unwrap(),
+        load_texture("assets/1k_saturn.png").await.unwrap(),
+        load_texture("assets/1k_uranus.png").await.unwrap(),
+        load_texture("assets/1k_neptune.png").await.unwrap(),
     ];
-    let arka_plan_texture = load_texture("assets/2k_stars.png").await.unwrap();
+    let arka_plan_texture = load_texture("assets/1k_stars.png").await.unwrap();
 
     let mut birikmis_zaman = 0.0_f64;
     let hassas_dt = 600.0_f64;
