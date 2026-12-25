@@ -11,6 +11,7 @@ pub struct GezegenVerisi {
 }
 
 // yaricap render birimi — Güneş en büyük, hiçbiri Merkür yörüngesinden (57.9) büyük olamaz
+#[rustfmt::skip]
 pub const GEZEGENLER: &[GezegenVerisi] = &[
     //          uzaklik       hiz       egim   kutle        yaricap  renk        acisi  hizi(rad/s)
     GezegenVerisi { uzaklik: 0.0,      hiz: 0.0,     egim: 0.00, kutle: 1.989e30, yaricap: 40.0,    donus_acisi: 0.0, donus_hizi:  2.865e-6 }, // Güneş    (en büyük)

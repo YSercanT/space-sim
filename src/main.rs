@@ -57,7 +57,8 @@ async fn main() {
         clear_background(BLACK);
         draw_texture_ex(
             &arka_plan_texture,
-            0.0, 0.0,
+            0.0,
+            0.0,
             WHITE,
             DrawTextureParams {
                 dest_size: Some(vec2(screen_width(), screen_height())),
@@ -68,9 +69,9 @@ async fn main() {
         // 3D pipeline
         set_camera(&Camera3D {
             position: cam.konum.as_vec3(),
-            target:   cam.hedef().as_vec3(),
-            up:       Vec3::Y,
-            fovy:     cam.fov as f32,
+            target: cam.hedef().as_vec3(),
+            up: Vec3::Y,
+            fovy: cam.fov as f32,
             ..Default::default()
         });
 
@@ -81,7 +82,11 @@ async fn main() {
         // Bilgi satırı: geçen simülasyon süresi ve göreli enerji sapması
         set_default_camera();
         let sapma = (fizik::toplam_enerji(&gezegenler) - ilk_enerji) / ilk_enerji.abs();
-        let bilgi = format!("t = {:.0} gun   dE/E0 = {:+.2e}", sim_zamani / 86400.0, sapma);
+        let bilgi = format!(
+            "t = {:.0} gun   dE/E0 = {:+.2e}",
+            sim_zamani / 86400.0,
+            sapma
+        );
         draw_text(&bilgi, 10.0, 24.0, 22.0, WHITE);
 
         next_frame().await

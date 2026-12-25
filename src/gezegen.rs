@@ -2,11 +2,11 @@ use crate::sabitler::*;
 use macroquad::prelude::*;
 
 pub struct Gezegen {
-    pub konum:       DVec3,
-    pub hiz:         DVec3,
-    pub kutle:       f64,
-    pub yaricap:     f64,
-    pub donus_hizi:  f64,
+    pub konum: DVec3,
+    pub hiz: DVec3,
+    pub kutle: f64,
+    pub yaricap: f64,
+    pub donus_hizi: f64,
     pub donus_acisi: f64,
 }
 

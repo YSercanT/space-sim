@@ -31,16 +31,17 @@ pub const FRAGMENT: &str = r#"
     }
 "#;
 
-
 pub fn materyal_olustur() -> Material {
     load_material(
-        ShaderSource::Glsl { vertex: VERTEX, fragment: FRAGMENT },
+        ShaderSource::Glsl {
+            vertex: VERTEX,
+            fragment: FRAGMENT,
+        },
         MaterialParams {
-            uniforms: vec![
-                UniformDesc::new("donus_acisi", UniformType::Float1),
-            ],
+            uniforms: vec![UniformDesc::new("donus_acisi", UniformType::Float1)],
             textures: vec![],
             ..Default::default()
         },
-    ).unwrap()
+    )
+    .unwrap()
 }
