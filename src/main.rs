@@ -26,19 +26,38 @@ async fn main() {
     let mut cam = Camera::yeni(DVec3::new(0.0, 0.0, 3000.0));
     let materyal = shader::materyal_olustur();
 
-    let textureler: Vec<Texture2D> = vec![
-        load_texture("assets/1k_sun.png").await.unwrap(),
-        load_texture("assets/1k_mercury.png").await.unwrap(),
-        load_texture("assets/1k_venus.png").await.unwrap(),
-        load_texture("assets/1k_earth.png").await.unwrap(),
-        load_texture("assets/1k_mars.png").await.unwrap(),
-        load_texture("assets/1k_jupiter.png").await.unwrap(),
-        load_texture("assets/1k_saturn.png").await.unwrap(),
-        load_texture("assets/1k_uranus.png").await.unwrap(),
-        load_texture("assets/1k_neptune.png").await.unwrap(),
+    // Tarayıcıda texture'lar ağdan tek tek indiği için yüklenirken ilerleme gösterilir
+    // (yoksa ilk birkaç saniye siyah ekran kalıyor).
+    const DOSYALAR: [&str; 11] = [
+        "sun",
+        "mercury",
+        "venus",
+        "earth",
+        "mars",
+        "jupiter",
+        "saturn",
+        "uranus",
+        "neptune",
+        "saturn_ring",
+        "stars",
     ];
-    let halka_texture = load_texture("assets/1k_saturn_ring.png").await.unwrap();
-    let arka_plan_texture = load_texture("assets/1k_stars.png").await.unwrap();
+    let mut textureler: Vec<Texture2D> = Vec::with_capacity(DOSYALAR.len());
+    for (i, ad) in DOSYALAR.iter().enumerate() {
+        clear_background(BLACK);
+        let yazi = format!("yukleniyor... {}/{}", i + 1, DOSYALAR.len());
+        let olcu = measure_text(&yazi, None, 28, 1.0);
+        draw_text(
+            &yazi,
+            (screen_width() - olcu.width) / 2.0,
+            screen_height() / 2.0,
+            28.0,
+            GRAY,
+        );
+        next_frame().await;
+        textureler.push(load_texture(&format!("assets/1k_{ad}.png")).await.unwrap());
+    }
+    let arka_plan_texture = textureler.pop().unwrap();
+    let halka_texture = textureler.pop().unwrap();
 
     let mut birikmis_zaman = 0.0_f64;
     let mut ivmeler = vec![DVec3::ZERO; gezegenler.len()];
