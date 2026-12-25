@@ -27,6 +27,7 @@ async fn main() {
             iz:          VecDeque::new(),
         }
     }).collect();
+    fizik::momentumu_sifirla(&mut gezegenler);
 
     let mut cam = Camera::yeni(DVec3::new(0.0, 0.0, 3000.0));
     let materyal = shader::materyal_olustur();

@@ -26,3 +26,10 @@ pub fn verlet_adimi(cisimler: &mut [Gezegen], ivmeler: &mut [DVec3], dt: f64) {
         c.hiz += 0.5 * dt * *a;
     }
 }
+
+/// Sistemin toplam momentumunu sıfırlar: ilk cismin (Güneş) hızını
+/// diğerlerinin momentumunu dengeleyecek şekilde ayarlar, böylece kütle merkezi kaymaz.
+pub fn momentumu_sifirla(cisimler: &mut [Gezegen]) {
+    let digerleri: DVec3 = cisimler[1..].iter().map(|c| c.kutle * c.hiz).sum();
+    cisimler[0].hiz = -digerleri / cisimler[0].kutle;
+}
