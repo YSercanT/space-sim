@@ -16,7 +16,7 @@ Rust ve [macroquad](https://github.com/not-fl3/macroquad) ile yazılmış, gerç
 - Velocity Verlet entegrasyonu, alt adımlarla kare hızından bağımsız
 - Göreli enerji hatası ekranda canlı gösterilir, entegrasyonun doğruluğu çalışırken görülür
 - Ayarlanabilir zaman hızı: gerçek saniyede 1 saatten 1 yıla kadar hazır kademeler ya da elle girilen herhangi bir değer (ör. `12 saat`, `45 gun`, `1.5 yil`)
-- Serbest kamera, yörünge izleri, Satürn halkası, gezegen dönüşü için özel shader
+- Her yönde 360° dönebilen serbest kamera (quaternion yönelim, gimbal kilidi yok), yörünge izleri, Satürn halkası, gezegen dönüşü için özel shader
 - Aynı koddan native ve WebAssembly derlemesi
 
 ## Fizik
@@ -125,9 +125,10 @@ Ardından http://localhost:8000 adresini aç. GitHub Actions, `master`'a her pus
 | `src/fizik.rs` | İvmeler, Verlet adımı, enerji ve momentum, testler |
 | `src/gezegen.rs` | Cisim tipi, ikili kuvvet, küre ve halka çizimi |
 | `src/veri.rs` | Güneş ve gezegenlerin başlangıç verileri |
-| `src/kamera.rs` | Serbest kamera |
+| `src/kamera.rs` | Serbest kamera (quaternion yönelim) |
 | `src/shader.rs` | Gezegen dönüşü için GLSL shader |
 | `src/zaman.rs` | Zaman hızının okunması ve yazdırılması |
+| `src/hiz_paneli.rs` | Ekrandaki zaman hızı paneli ve klavye kısayolları |
 | `src/main.rs` | Ana döngü: girdi, alt adımlar, çizim |
 
 ## Teknolojiler

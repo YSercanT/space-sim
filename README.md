@@ -16,7 +16,7 @@ A real-time N-body simulation of the solar system written in Rust with [macroqua
 - Velocity Verlet integrator, decoupled from the frame rate through sub-stepping
 - Live readout of the relative energy error, so the integrator's accuracy is visible while it runs
 - Adjustable time speed: presets from 1 hour to 1 year per real second, or type any value (e.g. `12 hours`, `45 days`, `1.5 years`)
-- Free-fly camera, orbit trails, Saturn's ring, custom shader for planet rotation
+- Free-fly camera with full 360° rotation (quaternion orientation, no gimbal lock), orbit trails, Saturn's ring, custom shader for planet rotation
 - Native and WebAssembly builds from the same code
 
 ## Physics
@@ -125,9 +125,10 @@ Then open http://localhost:8000. GitHub Actions runs the same steps on every pus
 | `src/fizik.rs` | Accelerations, Verlet step, energy and momentum, tests |
 | `src/gezegen.rs` | Body type, pairwise force, sphere and ring rendering |
 | `src/veri.rs` | Initial data for the Sun and planets |
-| `src/kamera.rs` | Free-fly camera |
+| `src/kamera.rs` | Free-fly camera (quaternion orientation) |
 | `src/shader.rs` | GLSL shader for planet rotation |
 | `src/zaman.rs` | Parsing and formatting of the time speed |
+| `src/hiz_paneli.rs` | On-screen time speed panel and its keyboard shortcuts |
 | `src/main.rs` | Main loop: input, sub-stepping, drawing |
 
 ## Tech
