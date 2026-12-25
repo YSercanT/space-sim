@@ -23,11 +23,10 @@ impl Gezegen {
     }
 
     pub fn kuvvet_hesapla(&self, diger: &Gezegen) -> DVec3 {
-        let yon_mesafe = diger.konum - self.konum;
-        let mesafe = yon_mesafe.length();
-        if mesafe < 1e6 { return DVec3::ZERO; }
-        let buyukluk = G_SABITI * self.kutle * diger.kutle / mesafe.powi(2);
-        buyukluk * yon_mesafe.normalize()
+        let r = diger.konum - self.konum;
+        let r2 = r.length_squared() + YUMUSATMA * YUMUSATMA;
+        let inv_r = r2.sqrt().recip();
+        G_SABITI * self.kutle * diger.kutle * inv_r * inv_r * inv_r * r
     }
 
     pub fn hareket_et(&mut self, kuvvet: DVec3, dt: f64) {
