@@ -52,7 +52,7 @@ async fn main() {
     fizik::ivmeleri_hesapla(&gezegenler, &mut ivmeler);
 
     loop {
-        birikmis_zaman += get_frame_time() as f64 * ZAMAN_ADIMI;
+        birikmis_zaman += get_frame_time().min(0.1) as f64 * ZAMAN_ADIMI;
 
         while birikmis_zaman >= hassas_dt {
             fizik::verlet_adimi(&mut gezegenler, &mut ivmeler, hassas_dt);
