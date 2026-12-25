@@ -100,7 +100,7 @@ async fn main() {
         set_camera(&Camera3D {
             position: cam.konum.as_vec3(),
             target: cam.hedef().as_vec3(),
-            up: Vec3::Y,
+            up: cam.yukari().as_vec3(),
             fovy: cam.fov as f32,
             z_near: 0.5,
             z_far: 50_000.0,

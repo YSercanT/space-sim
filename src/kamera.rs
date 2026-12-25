@@ -1,10 +1,11 @@
 use macroquad::prelude::*;
-use std::f64::consts::PI;
 
 pub struct Camera {
     pub konum: DVec3,
-    pub yaw: f64,   // yatay bakış açısı (radyan)
-    pub pitch: f64, // dikey bakış açısı (radyan)
+    /// Kameranın yönelimi. Birim quaternion: başlangıçta -Z'ye bakar, yukarısı +Y.
+    /// Açı (yaw/pitch) yerine quaternion tutulduğu için her yönde sınırsız dönülebilir,
+    /// kutuplarda kilitlenme (gimbal lock) olmaz.
+    yon: DQuat,
     pub fov: f64,
     pub hiz: f64, // hareket hızı (render birimi/frame)
     onceki_mouse: (f32, f32),
@@ -14,27 +15,26 @@ impl Camera {
     pub fn yeni(konum: DVec3) -> Self {
         Camera {
             konum,
-            yaw: -PI / 2.0, // -Z yönüne bak (güneş sistemi XY düzleminde)
-            pitch: 0.0,
+            yon: DQuat::IDENTITY, // -Z yönüne bak (güneş sistemi XY düzleminde)
             fov: 60.0_f64.to_radians(),
             hiz: 5.0,
             onceki_mouse: mouse_position(),
         }
     }
 
-    // Kameranın baktığı yön
+    /// Kameranın baktığı yön
     pub fn bak_yonu(&self) -> DVec3 {
-        DVec3::new(
-            self.pitch.cos() * self.yaw.cos(),
-            self.pitch.sin(),
-            self.pitch.cos() * self.yaw.sin(),
-        )
-        .normalize()
+        self.yon * DVec3::NEG_Z
     }
 
-    // Kameranın sağ yönü (Y eksenine dik)
+    /// Kameranın sağ yönü
     fn sag(&self) -> DVec3 {
-        self.bak_yonu().cross(DVec3::Y).normalize()
+        self.yon * DVec3::X
+    }
+
+    /// Kameranın kendi yukarı yönü (Camera3D'nin `up` alanı için)
+    pub fn yukari(&self) -> DVec3 {
+        self.yon * DVec3::Y
     }
 
     /// `fare`: fare girdisi kameraya ait mi (arayüzün üstünde değilse), `klavye`: tuşlar kameraya ait mi.
@@ -44,12 +44,13 @@ impl Camera {
         let mouse_dy = simdi_mouse.1 - self.onceki_mouse.1;
         self.onceki_mouse = simdi_mouse;
 
-        // Sol mouse basılıysa bakış yönünü döndür
+        // Sol mouse basılıysa kameranın kendi eksenleri etrafında döndür:
+        // sağa/sola sürükleme yukarı ekseni, yukarı/aşağı sürükleme sağ ekseni etrafında.
         if fare && is_mouse_button_down(MouseButton::Left) {
             let hassasiyet = 0.005_f64;
-            self.yaw += mouse_dx as f64 * hassasiyet;
-            self.pitch -= mouse_dy as f64 * hassasiyet;
-            self.pitch = self.pitch.clamp(-PI / 2.0 + 0.01, PI / 2.0 - 0.01);
+            let yatay = DQuat::from_rotation_y(-mouse_dx as f64 * hassasiyet);
+            let dikey = DQuat::from_rotation_x(-mouse_dy as f64 * hassasiyet);
+            self.yon = (self.yon * yatay * dikey).normalize();
         }
 
         // Scroll → bakış yönünde ilerle/geri git. Adım, Güneş'e uzaklığın %10'u:
@@ -67,7 +68,7 @@ impl Camera {
         // WASD + yön tuşları → hareket
         let ileri = self.bak_yonu();
         let sag = self.sag();
-        let yukari = DVec3::Y;
+        let yukari = self.yukari();
 
         if is_key_down(KeyCode::W) || is_key_down(KeyCode::Up) {
             self.konum += ileri * self.hiz;
