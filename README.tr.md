@@ -79,8 +79,9 @@ Tüm çiftler üzerinden doğrudan toplam, adım başına O(n²) maliyetlidir (n
 | W / S | İleri / geri |
 | A / D | Sol / sağ |
 | Q / E | Aşağı / yukarı |
-| Scroll | Bakış yönünde ilerle |
+| Scroll | Yaklaş / uzaklaş (her tıkta Güneş'e uzaklığın %10'u) |
 | Shift | Hızlı hareket |
+| Alttaki panel | Hazır hıza tıkla, duraklat ya da "elle gir..." ile hızı yaz |
 | 1–9 | Zaman hızı: saniyede 1 saat, 6 saat, 1 gün, 3 gün, 1 hafta, 1 ay, 3 ay, 6 ay, 1 yıl |
 | + / − | Sonraki / önceki hız |
 | Enter | Hızı elle yaz, uygulamak için yine Enter (Esc iptal eder). Türkçe ya da İngilizce birim: `12 saat`, `45 gun`, `2 hafta`, `3 ay`, `1.5 yil`, `30 dk` (veya `12 hours`, `45 days`). Birim yazılmazsa gün sayılır. Aralık: saniyede 1 dakika ile 2 yıl arası. |

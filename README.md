@@ -79,8 +79,9 @@ Direct summation over all pairs costs O(n²) per step (n(n−1)/2 pair interacti
 | W / S | Forward / back |
 | A / D | Left / right |
 | Q / E | Down / up |
-| Scroll | Move along view direction |
+| Scroll | Zoom toward / away (10% of the distance to the Sun per notch) |
 | Shift | Move faster |
+| Bottom panel | Click a speed preset, pause, or "elle gir..." to type a speed |
 | 1–9 | Time speed: 1 hour, 6 hours, 1 day, 3 days, 1 week, 1 month, 3 months, 6 months, 1 year per second |
 | + / − | Next / previous speed |
 | Enter | Type a speed, then Enter to apply (Esc cancels). English or Turkish units: `12 hours`, `45 days`, `2 weeks`, `3 months`, `1.5 years`, `30 min` (or `12 saat`, `45 gun`, `3 ay`, `1.5 yil`). Without a unit, days are assumed. Range: 1 minute to 2 years per second. |
