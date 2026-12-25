@@ -8,7 +8,7 @@ mod shader;
 mod veri;
 
 use kamera::Camera;
-use sabitler::{MESAFE_OLCEGI, ZAMAN_ADIMI};
+use sabitler::{HIZLAR, MAKS_DT, MESAFE_OLCEGI, VARSAYILAN_HIZ};
 use std::collections::VecDeque;
 
 /// Yörünge izine kaç simüle saniyede bir nokta eklenir (1 gün) ve en fazla kaç nokta tutulur.
@@ -38,7 +38,6 @@ async fn main() {
     let arka_plan_texture = load_texture("assets/1k_stars.png").await.unwrap();
 
     let mut birikmis_zaman = 0.0_f64;
-    let hassas_dt = 600.0_f64;
     let mut ivmeler = vec![DVec3::ZERO; gezegenler.len()];
     fizik::ivmeleri_hesapla(&gezegenler, &mut ivmeler);
     let ilk_enerji = fizik::toplam_enerji(&gezegenler);
@@ -46,22 +45,39 @@ async fn main() {
     let mut izler: Vec<VecDeque<Vec3>> = vec![VecDeque::new(); gezegenler.len()];
     let mut son_iz_zamani = f64::NEG_INFINITY;
 
-    // Zaman hızı: +/- ile yarıya/iki katına, boşluk ile duraklat
-    let mut hiz_carpani = 1.0_f64;
+    // Zaman hızı: 1-9 ile seç, +/- ile bir kademe değiştir, boşluk ile duraklat
+    let mut hiz = VARSAYILAN_HIZ;
     let mut duraklatildi = false;
+    const SAYI_TUSLARI: [KeyCode; 9] = [
+        KeyCode::Key1,
+        KeyCode::Key2,
+        KeyCode::Key3,
+        KeyCode::Key4,
+        KeyCode::Key5,
+        KeyCode::Key6,
+        KeyCode::Key7,
+        KeyCode::Key8,
+        KeyCode::Key9,
+    ];
 
     loop {
+        if let Some(i) = SAYI_TUSLARI.iter().position(|&t| is_key_pressed(t)) {
+            hiz = i;
+        }
         if is_key_pressed(KeyCode::Equal) || is_key_pressed(KeyCode::KpAdd) {
-            hiz_carpani = (hiz_carpani * 2.0).min(64.0);
+            hiz = (hiz + 1).min(HIZLAR.len() - 1);
         }
         if is_key_pressed(KeyCode::Minus) || is_key_pressed(KeyCode::KpSubtract) {
-            hiz_carpani = (hiz_carpani / 2.0).max(0.125);
+            hiz = hiz.saturating_sub(1);
         }
         if is_key_pressed(KeyCode::Space) {
             duraklatildi = !duraklatildi;
         }
+        let (hiz_etiketi, sim_saniye_basina) = HIZLAR[hiz];
+        // Gerçek saniyede ~120 adımdan azına düşmesin (akıcılık), ama MAKS_DT'yi aşmasın (doğruluk)
+        let hassas_dt = (sim_saniye_basina / 120.0).min(MAKS_DT);
         if !duraklatildi {
-            birikmis_zaman += get_frame_time().min(0.1) as f64 * ZAMAN_ADIMI * hiz_carpani;
+            birikmis_zaman += get_frame_time().min(0.1) as f64 * sim_saniye_basina;
         }
 
         while birikmis_zaman >= hassas_dt {
@@ -137,15 +153,23 @@ async fn main() {
         // Bilgi satırı: geçen simülasyon süresi ve göreli enerji sapması
         set_default_camera();
         let sapma = (fizik::toplam_enerji(&gezegenler) - ilk_enerji) / ilk_enerji.abs();
-        let hiz = if duraklatildi {
+        let durum = if duraklatildi {
             "duraklatildi".to_string()
         } else {
-            format!("{hiz_carpani} gun/sn")
+            format!("{hiz_etiketi}/sn")
         };
+        let gun = sim_zamani / 86400.0;
+        let yil = (gun / 365.25).floor();
         let bilgi = format!(
-            "t = {:.0} gun   hiz = {hiz}   dE/E0 = {:+.2e}",
-            sim_zamani / 86400.0,
-            sapma
+            "t = {yil:.0} yil {:.0} gun   hiz = {durum}   dE/E0 = {sapma:+.2e}",
+            gun - yil * 365.25
+        );
+        draw_text(
+            "hiz: 1-9 / + -   duraklat: bosluk",
+            10.0,
+            46.0,
+            18.0,
+            Color::new(1.0, 1.0, 1.0, 0.6),
         );
         draw_text(&bilgi, 10.0, 24.0, 22.0, WHITE);
 
