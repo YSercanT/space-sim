@@ -1,7 +1,6 @@
 use macroquad::prelude::*;
 
-pub const VERTEX: &str = r#"
-    #version 100
+pub const VERTEX: &str = r#"#version 100
 
     attribute vec3 position;
     attribute vec2 texcoord;
@@ -17,8 +16,7 @@ pub const VERTEX: &str = r#"
     }
 "#;
 
-pub const FRAGMENT: &str = r#"
-    #version 100
+pub const FRAGMENT: &str = r#"#version 100
     precision mediump float;
 
     varying vec2 uv;
