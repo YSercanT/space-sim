@@ -46,8 +46,23 @@ async fn main() {
     let mut izler: Vec<VecDeque<Vec3>> = vec![VecDeque::new(); gezegenler.len()];
     let mut son_iz_zamani = f64::NEG_INFINITY;
 
+    // Zaman hızı: +/- ile yarıya/iki katına, boşluk ile duraklat
+    let mut hiz_carpani = 1.0_f64;
+    let mut duraklatildi = false;
+
     loop {
-        birikmis_zaman += get_frame_time().min(0.1) as f64 * ZAMAN_ADIMI;
+        if is_key_pressed(KeyCode::Equal) || is_key_pressed(KeyCode::KpAdd) {
+            hiz_carpani = (hiz_carpani * 2.0).min(64.0);
+        }
+        if is_key_pressed(KeyCode::Minus) || is_key_pressed(KeyCode::KpSubtract) {
+            hiz_carpani = (hiz_carpani / 2.0).max(0.125);
+        }
+        if is_key_pressed(KeyCode::Space) {
+            duraklatildi = !duraklatildi;
+        }
+        if !duraklatildi {
+            birikmis_zaman += get_frame_time().min(0.1) as f64 * ZAMAN_ADIMI * hiz_carpani;
+        }
 
         while birikmis_zaman >= hassas_dt {
             fizik::verlet_adimi(&mut gezegenler, &mut ivmeler, hassas_dt);
@@ -122,8 +137,13 @@ async fn main() {
         // Bilgi satırı: geçen simülasyon süresi ve göreli enerji sapması
         set_default_camera();
         let sapma = (fizik::toplam_enerji(&gezegenler) - ilk_enerji) / ilk_enerji.abs();
+        let hiz = if duraklatildi {
+            "duraklatildi".to_string()
+        } else {
+            format!("{hiz_carpani} gun/sn")
+        };
         let bilgi = format!(
-            "t = {:.0} gun   dE/E0 = {:+.2e}",
+            "t = {:.0} gun   hiz = {hiz}   dE/E0 = {:+.2e}",
             sim_zamani / 86400.0,
             sapma
         );
