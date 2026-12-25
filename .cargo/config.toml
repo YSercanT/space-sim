@@ -1,0 +1,5 @@
+# macroquad'ın GL ve tarayıcı fonksiyonları wasm'a JS (mq_js_bundle.js) tarafından verilir.
+# Yeni Rust sürümleri wasm32'de tanımsız sembolleri varsayılan olarak hata sayıyor;
+# bunlar "env" modülünden import olarak bırakılsın.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=--allow-undefined"]
