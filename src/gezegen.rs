@@ -28,13 +28,4 @@ impl Gezegen {
         let inv_r = r2.sqrt().recip();
         G_SABITI * self.kutle * diger.kutle * inv_r * inv_r * inv_r * r
     }
-
-    pub fn hareket_et(&mut self, kuvvet: DVec3, dt: f64) {
-        self.iz.push_back(self.konum);
-        if self.iz.len() > 500 { self.iz.pop_front(); }
-        let ivme = kuvvet / self.kutle;
-        self.hiz += ivme * dt;
-        self.konum += self.hiz * dt;
-        self.donus_acisi += self.donus_hizi * dt;
-    }
 }

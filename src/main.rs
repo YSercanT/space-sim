@@ -1,5 +1,6 @@
 use macroquad::prelude::*;
 
+mod fizik;
 mod gezegen;
 mod kamera;
 mod sabitler;
@@ -46,25 +47,16 @@ async fn main() {
 
     let mut birikmis_zaman = 0.0_f64;
     let hassas_dt = 600.0_f64;
-    let mut kuvvetler = vec![DVec3::ZERO; gezegenler.len()];
+    let mut ivmeler = vec![DVec3::ZERO; gezegenler.len()];
+    fizik::ivmeleri_hesapla(&gezegenler, &mut ivmeler);
 
     loop {
         birikmis_zaman += get_frame_time() as f64 * ZAMAN_ADIMI;
 
         while birikmis_zaman >= hassas_dt {
-            let n = gezegenler.len();
-            kuvvetler.fill(DVec3::ZERO);
-
-            for i in 0..n {
-                for j in (i + 1)..n {
-                    let k = gezegenler[i].kuvvet_hesapla(&gezegenler[j]);
-                    kuvvetler[i] += k;
-                    kuvvetler[j] -= k;
-                }
-            }
-
-            for (i, cisim) in gezegenler.iter_mut().enumerate() {
-                cisim.hareket_et(kuvvetler[i], hassas_dt);
+            fizik::verlet_adimi(&mut gezegenler, &mut ivmeler, hassas_dt);
+            for cisim in gezegenler.iter_mut() {
+                cisim.donus_acisi += cisim.donus_hizi * hassas_dt;
             }
 
             birikmis_zaman -= hassas_dt;
