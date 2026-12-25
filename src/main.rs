@@ -8,7 +8,6 @@ mod shader;
 mod veri;
 
 use gezegen::Gezegen;
-use std::collections::VecDeque;
 use kamera::Camera;
 use sabitler::ZAMAN_ADIMI;
 use veri::GEZEGENLER;
@@ -24,7 +23,6 @@ async fn main() {
             yaricap:     v.yaricap,
             donus_acisi: v.donus_acisi,
             donus_hizi:  v.donus_hizi,
-            iz:          VecDeque::new(),
         }
     }).collect();
     fizik::momentumu_sifirla(&mut gezegenler);
@@ -43,7 +41,6 @@ async fn main() {
         load_texture("assets/2k_uranus.png").await.unwrap(),
         load_texture("assets/2k_neptune.png").await.unwrap(),
     ];
-    let _halka_texture    = load_texture("assets/2k_saturn_ring.png").await.unwrap();
     let arka_plan_texture = load_texture("assets/2k_stars.png").await.unwrap();
 
     let mut birikmis_zaman = 0.0_f64;

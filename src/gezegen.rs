@@ -1,6 +1,5 @@
 use crate::sabitler::*;
 use macroquad::prelude::*;
-use std::collections::VecDeque;
 
 pub struct Gezegen {
     pub konum:       DVec3,
@@ -9,7 +8,6 @@ pub struct Gezegen {
     pub yaricap:     f64,
     pub donus_hizi:  f64,
     pub donus_acisi: f64,
-    pub iz:          VecDeque<DVec3>,
 }
 
 impl Gezegen {
