@@ -22,7 +22,7 @@
         #yardim {
             position: absolute;
             right: 12px;
-            bottom: 10px;
+            top: 10px;
             color: rgba(255, 255, 255, 0.75);
             font: 13px/1.4 system-ui, sans-serif;
             pointer-events: none;
@@ -32,12 +32,12 @@
 </head>
 <body>
     <canvas id="glcanvas" tabindex="1"></canvas>
-    <div id="yardim">Tıkla, sürükleyerek bak, WASD ile gez, scroll ile yaklaş · Hız: 1–9, +/− veya Enter ile elle gir · Boşluk: duraklat</div>
+    <div id="yardim">Tıkla ve sürükle: bak · WASD/QE: gez · Scroll: yaklaş · Alttaki panel: zaman hızı</div>
     <script src="mq_js_bundle.js"></script>
     <script>
         // Sayfa iframe içinde gösterildiğinde klavye olaylarının gelmesi için
-        // canvas tıklanınca odağı alsın.
-        const canvas = document.getElementById("glcanvas");
+        // canvas tıklanınca odağı alsın. (mq_js_bundle.js zaten global bir
+        // `canvas` tanımlıyor, o yüzden burada yeni bir değişken açılmıyor.)
         canvas.addEventListener("mousedown", () => canvas.focus());
         canvas.addEventListener("touchstart", () => canvas.focus(), { passive: true });
         load("space_sim.wasm");

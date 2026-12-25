@@ -2,6 +2,7 @@ use macroquad::prelude::*;
 
 mod fizik;
 mod gezegen;
+mod hiz_paneli;
 mod kamera;
 mod sabitler;
 mod shader;
@@ -46,66 +47,13 @@ async fn main() {
     let mut izler: Vec<VecDeque<Vec3>> = vec![VecDeque::new(); gezegenler.len()];
     let mut son_iz_zamani = f64::NEG_INFINITY;
 
-    // Zaman hızı (gerçek 1 saniyede geçen simülasyon süresi, s):
-    // 1-9 ile hazır kademe seç, +/- ile bir kademe değiştir, Enter ile elle gir, boşluk ile duraklat
+    // Zaman hızı: gerçek 1 saniyede geçen simülasyon süresi (s). Panelden veya klavyeden değişir.
     let mut sim_saniye_basina = HIZLAR[VARSAYILAN_HIZ];
-    let mut hiz_girdisi: Option<String> = None;
     let mut duraklatildi = false;
-    const SAYI_TUSLARI: [KeyCode; 9] = [
-        KeyCode::Key1,
-        KeyCode::Key2,
-        KeyCode::Key3,
-        KeyCode::Key4,
-        KeyCode::Key5,
-        KeyCode::Key6,
-        KeyCode::Key7,
-        KeyCode::Key8,
-        KeyCode::Key9,
-    ];
+    let mut panel = hiz_paneli::HizPaneli::yeni();
 
     loop {
-        let enter = is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter);
-        if let Some(metin) = hiz_girdisi.as_mut() {
-            // Elle hız girişi: yazılan karakterleri topla
-            while let Some(c) = get_char_pressed() {
-                if !c.is_control() && metin.chars().count() < 16 {
-                    metin.push(c);
-                }
-            }
-            if is_key_pressed(KeyCode::Backspace) {
-                metin.pop();
-            }
-            if enter {
-                if let Some(s) = zaman::coz(metin) {
-                    sim_saniye_basina = s;
-                }
-                hiz_girdisi = None;
-            } else if is_key_pressed(KeyCode::Escape) {
-                hiz_girdisi = None;
-            }
-        } else {
-            while get_char_pressed().is_some() {}
-            if enter {
-                hiz_girdisi = Some(String::new());
-            }
-            if let Some(i) = SAYI_TUSLARI.iter().position(|&t| is_key_pressed(t)) {
-                sim_saniye_basina = HIZLAR[i];
-            }
-            if is_key_pressed(KeyCode::Equal) || is_key_pressed(KeyCode::KpAdd) {
-                let sonraki = HIZLAR.iter().find(|&&h| h > sim_saniye_basina * 1.001);
-                sim_saniye_basina = *sonraki.unwrap_or(&sim_saniye_basina);
-            }
-            if is_key_pressed(KeyCode::Minus) || is_key_pressed(KeyCode::KpSubtract) {
-                let onceki = HIZLAR
-                    .iter()
-                    .rev()
-                    .find(|&&h| h < sim_saniye_basina * 0.999);
-                sim_saniye_basina = *onceki.unwrap_or(&sim_saniye_basina);
-            }
-            if is_key_pressed(KeyCode::Space) {
-                duraklatildi = !duraklatildi;
-            }
-        }
+        panel.guncelle(&mut sim_saniye_basina, &mut duraklatildi);
         // Gerçek saniyede ~120 adımdan azına düşmesin (akıcılık), ama MAKS_DT'yi aşmasın (doğruluk)
         let hassas_dt = (sim_saniye_basina / 120.0).min(MAKS_DT);
         if !duraklatildi {
@@ -132,9 +80,7 @@ async fn main() {
             }
         }
 
-        if hiz_girdisi.is_none() {
-            cam.guncelle();
-        }
+        cam.guncelle(!panel.fare_ustunde(), !panel.yaziliyor());
 
         // Arka plan: 2D modda fullscreen yıldız texture'ı
         set_default_camera();
@@ -156,6 +102,8 @@ async fn main() {
             target: cam.hedef().as_vec3(),
             up: Vec3::Y,
             fovy: cam.fov as f32,
+            z_near: 0.5,
+            z_far: 50_000.0,
             ..Default::default()
         });
 
@@ -198,18 +146,7 @@ async fn main() {
             "t = {yil:.0} yil {:.0} gun   hiz = {durum}   dE/E0 = {sapma:+.2e}",
             gun - yil * 365.25
         );
-        let yardim = match &hiz_girdisi {
-            Some(metin) => format!(
-                "hiz gir (1 sn'de): {metin}_   ornek: 12 saat, 45 gun, 1.5 yil, 3 months   Enter/Esc"
-            ),
-            None => "hiz: 1-9 / + -   elle gir: Enter   duraklat: bosluk".to_string(),
-        };
-        let renk = if hiz_girdisi.is_some() {
-            YELLOW
-        } else {
-            Color::new(1.0, 1.0, 1.0, 0.6)
-        };
-        draw_text(&yardim, 10.0, 46.0, 18.0, renk);
+        panel.ciz(sim_saniye_basina, duraklatildi);
         draw_text(&bilgi, 10.0, 24.0, 22.0, WHITE);
 
         next_frame().await

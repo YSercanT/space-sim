@@ -37,26 +37,33 @@ impl Camera {
         self.bak_yonu().cross(DVec3::Y).normalize()
     }
 
-    pub fn guncelle(&mut self) {
+    /// `fare`: fare girdisi kameraya ait mi (arayüzün üstünde değilse), `klavye`: tuşlar kameraya ait mi.
+    pub fn guncelle(&mut self, fare: bool, klavye: bool) {
         let simdi_mouse = mouse_position();
         let mouse_dx = simdi_mouse.0 - self.onceki_mouse.0;
         let mouse_dy = simdi_mouse.1 - self.onceki_mouse.1;
         self.onceki_mouse = simdi_mouse;
 
         // Sol mouse basılıysa bakış yönünü döndür
-        if is_mouse_button_down(MouseButton::Left) {
+        if fare && is_mouse_button_down(MouseButton::Left) {
             let hassasiyet = 0.005_f64;
             self.yaw += mouse_dx as f64 * hassasiyet;
             self.pitch -= mouse_dy as f64 * hassasiyet;
             self.pitch = self.pitch.clamp(-PI / 2.0 + 0.01, PI / 2.0 - 0.01);
         }
 
-        // Scroll → ileri/geri
+        // Scroll → bakış yönünde ilerle/geri git. Adım, Güneş'e uzaklığın %10'u:
+        // her ölçekte aynı his verir. Tarayıcı tekerlek değerini çok büyük gönderdiği için
+        // yalnızca yönü (işareti) kullanılır.
         let (_sx, scroll_y) = mouse_wheel();
-        if scroll_y != 0.0 {
-            self.konum += self.bak_yonu() * (scroll_y as f64 * self.hiz * 10.0);
+        if fare && scroll_y != 0.0 {
+            let adim = (self.konum.length() * 0.1).max(2.0);
+            self.konum += self.bak_yonu() * (scroll_y.signum() as f64 * adim);
         }
 
+        if !klavye {
+            return;
+        }
         // WASD + yön tuşları → hareket
         let ileri = self.bak_yonu();
         let sag = self.sag();
