@@ -23,5 +23,12 @@ pub const HIZLAR: [f64; 9] = [
 ];
 pub const VARSAYILAN_HIZ: usize = 2;
 
-// Fizik adımının üst sınırı (s). Yavaş hızlarda adım küçültülür, hareket akıcı kalsın.
+// Fizik adımının olağan üst sınırı (s). Yavaş hızlarda adım küçültülür, hareket akıcı kalsın.
 pub const MAKS_DT: f64 = 600.0;
+
+// Gerçek saniyede atılabilecek en fazla fizik adımı. Çok yüksek hızlarda (≳4 yıl/sn) bu bütçeye
+// sığmak için adım MAKS_DT'nin üstüne çıkar; Verlet büyük adımda da kararlı kalır.
+pub const ADIM_BUTCESI: f64 = 200_000.0;
+
+// Tek karede en fazla adım (yavaş cihazda donmayı önler; artan zaman atılır).
+pub const KARE_BASINA_MAKS_ADIM: u32 = 5_000;

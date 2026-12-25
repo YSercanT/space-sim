@@ -10,11 +10,12 @@ mod veri;
 mod zaman;
 
 use kamera::Camera;
-use sabitler::{HIZLAR, MAKS_DT, MESAFE_OLCEGI, VARSAYILAN_HIZ};
+use sabitler::{HIZLAR, KARE_BASINA_MAKS_ADIM, MESAFE_OLCEGI, VARSAYILAN_HIZ};
 use std::collections::VecDeque;
 
-/// Yörünge izine kaç simüle saniyede bir nokta eklenir (1 gün) ve en fazla kaç nokta tutulur.
-const IZ_ARALIGI: f64 = 86400.0;
+/// Yörünge izi: her gezegen için periyodunun 1/IZ_TUR_BASINA'i aralıklarla nokta alınır,
+/// en fazla IZ_UZUNLUGU nokta tutulur (yani her hızda ~2 tur iz görünür).
+const IZ_TUR_BASINA: f64 = 200.0;
 const IZ_UZUNLUGU: usize = 400;
 const SATURN: usize = 6;
 
@@ -45,7 +46,18 @@ async fn main() {
     let ilk_enerji = fizik::toplam_enerji(&gezegenler);
     let mut sim_zamani = 0.0_f64;
     let mut izler: Vec<VecDeque<Vec3>> = vec![VecDeque::new(); gezegenler.len()];
-    let mut son_iz_zamani = f64::NEG_INFINITY;
+    let mut son_iz_zamani = vec![f64::NEG_INFINITY; gezegenler.len()];
+    // Dairesel yörünge yaklaşımıyla periyot: T = 2πa / v (Güneş için anlamsız, izi çizilmiyor)
+    let iz_araligi: Vec<f64> = veri::GEZEGENLER
+        .iter()
+        .map(|v| {
+            if v.hiz > 0.0 {
+                std::f64::consts::TAU * v.uzaklik / v.hiz / IZ_TUR_BASINA
+            } else {
+                f64::INFINITY
+            }
+        })
+        .collect();
 
     // Zaman hızı: gerçek 1 saniyede geçen simülasyon süresi (s). Panelden veya klavyeden değişir.
     let mut sim_saniye_basina = HIZLAR[VARSAYILAN_HIZ];
@@ -54,13 +66,19 @@ async fn main() {
 
     loop {
         panel.guncelle(&mut sim_saniye_basina, &mut duraklatildi);
-        // Gerçek saniyede ~120 adımdan azına düşmesin (akıcılık), ama MAKS_DT'yi aşmasın (doğruluk)
-        let hassas_dt = (sim_saniye_basina / 120.0).min(MAKS_DT);
+        let hassas_dt = fizik::adim_suresi(sim_saniye_basina);
         if !duraklatildi {
             birikmis_zaman += get_frame_time().min(0.1) as f64 * sim_saniye_basina;
         }
 
+        let mut adim_sayisi = 0;
         while birikmis_zaman >= hassas_dt {
+            if adim_sayisi == KARE_BASINA_MAKS_ADIM {
+                // Cihaz yetişemiyor: biriken zamanı at, simülasyon biraz yavaşlasın ama donmasın
+                birikmis_zaman = 0.0;
+                break;
+            }
+            adim_sayisi += 1;
             fizik::verlet_adimi(&mut gezegenler, &mut ivmeler, hassas_dt);
             for cisim in gezegenler.iter_mut() {
                 cisim.donus_acisi += cisim.donus_hizi * hassas_dt;
@@ -69,12 +87,12 @@ async fn main() {
             birikmis_zaman -= hassas_dt;
             sim_zamani += hassas_dt;
 
-            if sim_zamani - son_iz_zamani >= IZ_ARALIGI {
-                son_iz_zamani = sim_zamani;
-                for (iz, cisim) in izler.iter_mut().zip(&gezegenler) {
-                    iz.push_back((cisim.konum / MESAFE_OLCEGI).as_vec3());
-                    if iz.len() > IZ_UZUNLUGU {
-                        iz.pop_front();
+            for (i, cisim) in gezegenler.iter().enumerate() {
+                if sim_zamani - son_iz_zamani[i] >= iz_araligi[i] {
+                    son_iz_zamani[i] = sim_zamani;
+                    izler[i].push_back((cisim.konum / MESAFE_OLCEGI).as_vec3());
+                    if izler[i].len() > IZ_UZUNLUGU {
+                        izler[i].pop_front();
                     }
                 }
             }
@@ -143,11 +161,19 @@ async fn main() {
         let gun = sim_zamani / 86400.0;
         let yil = (gun / 365.25).floor();
         let bilgi = format!(
-            "t = {yil:.0} yil {:.0} gun   hiz = {durum}   dE/E0 = {sapma:+.2e}",
-            gun - yil * 365.25
+            "t = {yil:.0} yil {:.0} gun   hiz = {durum}   dt = {} s   dE/E0 = {sapma:+.2e}",
+            gun - yil * 365.25,
+            hassas_dt.round()
         );
         panel.ciz(sim_saniye_basina, duraklatildi);
-        draw_text(&bilgi, 10.0, 24.0, 22.0, WHITE);
+        draw_text(&bilgi, 10.0, 24.0, 20.0, WHITE);
+        draw_text(
+            "tikla ve surukle: bak   scroll: yaklas   WASD / QE: gez   Shift: hizli",
+            10.0,
+            46.0,
+            18.0,
+            Color::new(1.0, 1.0, 1.0, 0.6),
+        );
 
         next_frame().await
     }

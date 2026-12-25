@@ -8,7 +8,7 @@ pub const AY: f64 = YIL / 12.0;
 
 /// Elle girilebilecek hız aralığı (s / gerçek saniye).
 pub const EN_AZ: f64 = 60.0;
-pub const EN_COK: f64 = 2.0 * YIL;
+pub const EN_COK: f64 = 1000.0 * YIL;
 
 /// "12 saat", "45g", "1.5 yil", "3" (birimsiz = gün) gibi bir girdiyi saniyeye çevirir.
 /// Birim önekiyle tanınır, Türkçe ve İngilizce: saat/hour, dakika/min, gün/day,
@@ -73,7 +73,8 @@ mod tests {
         assert_eq!(coz("2 ay"), Some(2.0 * AY));
         assert_eq!(coz("1,5 yıl"), Some(1.5 * YIL));
         assert_eq!(coz("30 dakika"), Some(30.0 * 60.0));
-        assert_eq!(coz("10 yil"), Some(EN_COK));
+        assert_eq!(coz("150 yil"), Some(150.0 * YIL));
+        assert_eq!(coz("5000 yil"), Some(EN_COK));
         assert_eq!(coz("12 hours"), Some(12.0 * SAAT));
         assert_eq!(coz("45 days"), Some(45.0 * GUN));
         assert_eq!(coz("2 weeks"), Some(2.0 * HAFTA));

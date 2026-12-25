@@ -1,5 +1,5 @@
 use crate::gezegen::Gezegen;
-use crate::sabitler::{G_SABITI, YUMUSATMA};
+use crate::sabitler::{ADIM_BUTCESI, G_SABITI, MAKS_DT, YUMUSATMA};
 use crate::veri::GEZEGENLER;
 use macroquad::prelude::*;
 
@@ -21,6 +21,15 @@ pub fn gunes_sistemi() -> Vec<Gezegen> {
         .collect();
     momentumu_sifirla(&mut cisimler);
     cisimler
+}
+
+/// Verilen oynatma hızı (gerçek saniyede geçen simülasyon süresi) için fizik adımı:
+/// akıcılık için saniyede en az ~120 adım, doğruluk için en fazla MAKS_DT; ancak
+/// saniyedeki adım sayısı ADIM_BUTCESI'ni aşacaksa adım büyütülür.
+pub fn adim_suresi(sim_saniye_basina: f64) -> f64 {
+    (sim_saniye_basina / 120.0)
+        .min(MAKS_DT)
+        .max(sim_saniye_basina / ADIM_BUTCESI)
 }
 
 /// Her cisme etki eden ivmeyi hesaplar (çift başına tek kuvvet hesabı, Newton'un 3. yasası).
@@ -159,5 +168,26 @@ mod tests {
             satirlar.push(format!("{gun},{:e},{:e}", s(&durum[0]), s(&durum[1])));
         }
         std::fs::write("target/enerji.csv", satirlar.join("\n")).unwrap();
+    }
+
+    #[test]
+    fn yuksek_hizda_adim() {
+        use crate::zaman::{GUN, YIL};
+        assert_eq!(adim_suresi(GUN), MAKS_DT);
+        assert_eq!(adim_suresi(3600.0), 30.0);
+        // 150 yıl/sn: adım büyür ama Merkür yörüngesi (88 gün) başına yüzlerce adım kalır
+        let dt = adim_suresi(150.0 * YIL);
+        assert!(dt > MAKS_DT && 88.0 * GUN / dt > 200.0, "dt = {dt}");
+        // Bu adımla 10 yılda enerji hatası hâlâ küçük
+        let mut cisimler = gunes_sistemi();
+        let mut ivmeler = vec![DVec3::ZERO; cisimler.len()];
+        ivmeleri_hesapla(&cisimler, &mut ivmeler);
+        let e0 = toplam_enerji(&cisimler);
+        for _ in 0..(10.0 * YIL / dt) as usize {
+            verlet_adimi(&mut cisimler, &mut ivmeler, dt);
+        }
+        let sapma = ((toplam_enerji(&cisimler) - e0) / e0).abs();
+        println!("150 yil/sn: dt = {dt:.0} s, 10 yilda |dE/E0| = {sapma:.2e}");
+        assert!(sapma < 1e-5);
     }
 }

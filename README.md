@@ -46,7 +46,7 @@ v += ½ a(t+dt) dt
 
 The accelerations from the end of one step are reused at the start of the next, so each step costs a single force evaluation, the same as Euler.
 
-The physics time step is at most 600 s. At slow playback speeds it gets smaller (`min(600 s, speed / 120)`) so the motion stays smooth on screen.
+The physics time step is at most 600 s. At slow playback speeds it gets smaller (`min(600 s, speed / 120)`) so the motion stays smooth on screen. At very high speeds (above roughly 4 years per second) the step grows instead, so that no more than ~200,000 steps are taken per real second; at 150 years/s the step is about 6.6 hours, which still leaves Mercury hundreds of steps per orbit (relative energy error ~10⁻⁸ over 10 years, also covered by a test). The current step size is shown on screen.
 
 ### Energy error: Euler vs Verlet
 
@@ -84,7 +84,7 @@ Direct summation over all pairs costs O(n²) per step (n(n−1)/2 pair interacti
 | Bottom panel | Click a speed preset, pause, or "elle gir..." to type a speed |
 | 1–9 | Time speed: 1 hour, 6 hours, 1 day, 3 days, 1 week, 1 month, 3 months, 6 months, 1 year per second |
 | + / − | Next / previous speed |
-| Enter | Type a speed, then Enter to apply (Esc cancels). English or Turkish units: `12 hours`, `45 days`, `2 weeks`, `3 months`, `1.5 years`, `30 min` (or `12 saat`, `45 gun`, `3 ay`, `1.5 yil`). Without a unit, days are assumed. Range: 1 minute to 2 years per second. |
+| Enter | Type a speed, then Enter to apply (Esc cancels). English or Turkish units: `12 hours`, `45 days`, `2 weeks`, `3 months`, `1.5 years`, `30 min` (or `12 saat`, `45 gun`, `3 ay`, `1.5 yil`). Without a unit, days are assumed. Range: 1 minute to 1000 years per second. |
 | Space | Pause / resume |
 
 In the browser, click the canvas first so it receives keyboard input.

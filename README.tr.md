@@ -46,7 +46,7 @@ v += ½ a(t+dt) dt
 
 Bir adımın sonunda hesaplanan ivmeler bir sonraki adımın başında yeniden kullanılır. Böylece her adım, Euler'de olduğu gibi tek bir kuvvet hesabına mal olur.
 
-Fizik adımı en fazla 600 s'dir. Yavaş oynatma hızlarında küçülür (`min(600 s, hız / 120)`), böylece ekrandaki hareket akıcı kalır.
+Fizik adımı en fazla 600 s'dir. Yavaş oynatma hızlarında küçülür (`min(600 s, hız / 120)`), böylece ekrandaki hareket akıcı kalır. Çok yüksek hızlarda (saniyede yaklaşık 4 yılın üstü) ise gerçek saniyede ~200.000 adımı aşmamak için adım büyür. 150 yıl/sn'de adım yaklaşık 6.6 saattir ve Merkür'e yörünge başına yine yüzlerce adım düşer (10 yılda göreli enerji hatası ~10⁻⁸; bu da bir testle doğrulanıyor). O anki adım ekranda gösterilir.
 
 ### Enerji hatası: Euler ve Verlet
 
@@ -84,7 +84,7 @@ Tüm çiftler üzerinden doğrudan toplam, adım başına O(n²) maliyetlidir (n
 | Alttaki panel | Hazır hıza tıkla, duraklat ya da "elle gir..." ile hızı yaz |
 | 1–9 | Zaman hızı: saniyede 1 saat, 6 saat, 1 gün, 3 gün, 1 hafta, 1 ay, 3 ay, 6 ay, 1 yıl |
 | + / − | Sonraki / önceki hız |
-| Enter | Hızı elle yaz, uygulamak için yine Enter (Esc iptal eder). Türkçe ya da İngilizce birim: `12 saat`, `45 gun`, `2 hafta`, `3 ay`, `1.5 yil`, `30 dk` (veya `12 hours`, `45 days`). Birim yazılmazsa gün sayılır. Aralık: saniyede 1 dakika ile 2 yıl arası. |
+| Enter | Hızı elle yaz, uygulamak için yine Enter (Esc iptal eder). Türkçe ya da İngilizce birim: `12 saat`, `45 gun`, `2 hafta`, `3 ay`, `1.5 yil`, `30 dk` (veya `12 hours`, `45 days`). Birim yazılmazsa gün sayılır. Aralık: saniyede 1 dakika ile 1000 yıl arası. |
 | Boşluk | Duraklat / devam et |
 
 Tarayıcıda klavyenin çalışması için önce canvas'a tıkla.
