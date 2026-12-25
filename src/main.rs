@@ -7,25 +7,12 @@ mod sabitler;
 mod shader;
 mod veri;
 
-use gezegen::Gezegen;
 use kamera::Camera;
 use sabitler::ZAMAN_ADIMI;
-use veri::GEZEGENLER;
 
 #[macroquad::main("N-Body Uzay Simülasyonu")]
 async fn main() {
-    let mut gezegenler: Vec<Gezegen> = GEZEGENLER.iter().map(|v| {
-        let i = v.egim.to_radians();
-        Gezegen {
-            konum:       DVec3::new(v.uzaklik, 0.0, 0.0),
-            hiz:         DVec3::new(0.0, v.hiz * i.cos(), v.hiz * i.sin()),
-            kutle:       v.kutle,
-            yaricap:     v.yaricap,
-            donus_acisi: v.donus_acisi,
-            donus_hizi:  v.donus_hizi,
-        }
-    }).collect();
-    fizik::momentumu_sifirla(&mut gezegenler);
+    let mut gezegenler = fizik::gunes_sistemi();
 
     let mut cam = Camera::yeni(DVec3::new(0.0, 0.0, 3000.0));
     let materyal = shader::materyal_olustur();
@@ -47,6 +34,8 @@ async fn main() {
     let hassas_dt = 600.0_f64;
     let mut ivmeler = vec![DVec3::ZERO; gezegenler.len()];
     fizik::ivmeleri_hesapla(&gezegenler, &mut ivmeler);
+    let ilk_enerji = fizik::toplam_enerji(&gezegenler);
+    let mut sim_zamani = 0.0_f64;
 
     loop {
         birikmis_zaman += get_frame_time().min(0.1) as f64 * ZAMAN_ADIMI;
@@ -58,6 +47,7 @@ async fn main() {
             }
 
             birikmis_zaman -= hassas_dt;
+            sim_zamani += hassas_dt;
         }
 
         cam.guncelle();
@@ -87,6 +77,12 @@ async fn main() {
         for (i, cisim) in gezegenler.iter().enumerate() {
             cisim.ciz(&materyal, &textureler[i]);
         }
+
+        // Bilgi satırı: geçen simülasyon süresi ve göreli enerji sapması
+        set_default_camera();
+        let sapma = (fizik::toplam_enerji(&gezegenler) - ilk_enerji) / ilk_enerji.abs();
+        let bilgi = format!("t = {:.0} gun   dE/E0 = {:+.2e}", sim_zamani / 86400.0, sapma);
+        draw_text(&bilgi, 10.0, 24.0, 22.0, WHITE);
 
         next_frame().await
     }
