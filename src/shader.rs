@@ -40,7 +40,12 @@ pub fn materyal_olustur() -> Material {
         MaterialParams {
             uniforms: vec![UniformDesc::new("donus_acisi", UniformType::Float1)],
             textures: vec![],
-            ..Default::default()
+            // Derinlik tamponuna yaz: halka ve izler gezegenin önünde/arkasında doğru görünsün
+            pipeline_params: PipelineParams {
+                depth_write: true,
+                depth_test: Comparison::LessOrEqual,
+                ..Default::default()
+            },
         },
     )
     .unwrap()

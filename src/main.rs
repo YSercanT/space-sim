@@ -8,7 +8,13 @@ mod shader;
 mod veri;
 
 use kamera::Camera;
-use sabitler::ZAMAN_ADIMI;
+use sabitler::{MESAFE_OLCEGI, ZAMAN_ADIMI};
+use std::collections::VecDeque;
+
+/// Yörünge izine kaç simüle saniyede bir nokta eklenir (1 gün) ve en fazla kaç nokta tutulur.
+const IZ_ARALIGI: f64 = 86400.0;
+const IZ_UZUNLUGU: usize = 400;
+const SATURN: usize = 6;
 
 #[macroquad::main("N-Body Uzay Simülasyonu")]
 async fn main() {
@@ -28,6 +34,7 @@ async fn main() {
         load_texture("assets/1k_uranus.png").await.unwrap(),
         load_texture("assets/1k_neptune.png").await.unwrap(),
     ];
+    let halka_texture = load_texture("assets/1k_saturn_ring.png").await.unwrap();
     let arka_plan_texture = load_texture("assets/1k_stars.png").await.unwrap();
 
     let mut birikmis_zaman = 0.0_f64;
@@ -36,6 +43,8 @@ async fn main() {
     fizik::ivmeleri_hesapla(&gezegenler, &mut ivmeler);
     let ilk_enerji = fizik::toplam_enerji(&gezegenler);
     let mut sim_zamani = 0.0_f64;
+    let mut izler: Vec<VecDeque<Vec3>> = vec![VecDeque::new(); gezegenler.len()];
+    let mut son_iz_zamani = f64::NEG_INFINITY;
 
     loop {
         birikmis_zaman += get_frame_time().min(0.1) as f64 * ZAMAN_ADIMI;
@@ -48,6 +57,16 @@ async fn main() {
 
             birikmis_zaman -= hassas_dt;
             sim_zamani += hassas_dt;
+
+            if sim_zamani - son_iz_zamani >= IZ_ARALIGI {
+                son_iz_zamani = sim_zamani;
+                for (iz, cisim) in izler.iter_mut().zip(&gezegenler) {
+                    iz.push_back((cisim.konum / MESAFE_OLCEGI).as_vec3());
+                    if iz.len() > IZ_UZUNLUGU {
+                        iz.pop_front();
+                    }
+                }
+            }
         }
 
         cam.guncelle();
@@ -78,6 +97,27 @@ async fn main() {
         for (i, cisim) in gezegenler.iter().enumerate() {
             cisim.ciz(&materyal, &textureler[i]);
         }
+
+        // Yörünge izleri: eski noktalar daha soluk
+        for (iz, cisim) in izler.iter().zip(&gezegenler).skip(1) {
+            let son = (cisim.konum / MESAFE_OLCEGI).as_vec3();
+            for k in 0..iz.len() {
+                let sonraki = iz.get(k + 1).copied().unwrap_or(son);
+                let alfa = 0.6 * (k + 1) as f32 / iz.len() as f32;
+                draw_line_3d(iz[k], sonraki, Color::new(0.6, 0.8, 1.0, alfa));
+            }
+        }
+
+        // Satürn halkası (iç/dış yarıçap gezegen yarıçapının ~1.24 ve ~2.27 katı)
+        let saturn = &gezegenler[SATURN];
+        let r = saturn.yaricap as f32;
+        gezegen::halka_ciz(
+            saturn,
+            1.24 * r,
+            2.27 * r,
+            26.7_f32.to_radians(),
+            &halka_texture,
+        );
 
         // Bilgi satırı: geçen simülasyon süresi ve göreli enerji sapması
         set_default_camera();

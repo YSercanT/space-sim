@@ -27,3 +27,29 @@ impl Gezegen {
         G_SABITI * self.kutle * diger.kutle * inv_r * inv_r * inv_r * r
     }
 }
+
+/// Bir gezegenin etrafına düz, texture'lı bir halka çizer (texture'da u ekseni = yarıçap yönü).
+/// `egim` radyan cinsinden halka düzleminin X ekseni etrafındaki eğimidir.
+pub fn halka_ciz(gezegen: &Gezegen, ic: f32, dis: f32, egim: f32, texture: &Texture2D) {
+    const DILIM: u16 = 96;
+    let merkez = (gezegen.konum / MESAFE_OLCEGI).as_vec3();
+    let donus = Quat::from_rotation_x(egim);
+    let mut vertices = Vec::with_capacity(2 * (DILIM as usize + 1));
+    let mut indices = Vec::with_capacity(6 * DILIM as usize);
+    for k in 0..=DILIM {
+        let t = k as f32 / DILIM as f32;
+        let (s, c) = (t * std::f32::consts::TAU).sin_cos();
+        let yon = donus * vec3(c, 0.0, s);
+        vertices.push(Vertex::new2(merkez + yon * ic, vec2(0.0, t), WHITE));
+        vertices.push(Vertex::new2(merkez + yon * dis, vec2(1.0, t), WHITE));
+        if k < DILIM {
+            let i = 2 * k;
+            indices.extend_from_slice(&[i, i + 1, i + 2, i + 1, i + 3, i + 2]);
+        }
+    }
+    draw_mesh(&Mesh {
+        vertices,
+        indices,
+        texture: Some(texture.clone()),
+    });
+}
