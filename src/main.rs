@@ -46,13 +46,14 @@ async fn main() {
 
     let mut birikmis_zaman = 0.0_f64;
     let hassas_dt = 600.0_f64;
+    let mut kuvvetler = vec![DVec3::ZERO; gezegenler.len()];
 
     loop {
         birikmis_zaman += get_frame_time() as f64 * ZAMAN_ADIMI;
 
         while birikmis_zaman >= hassas_dt {
             let n = gezegenler.len();
-            let mut kuvvetler = vec![DVec3::ZERO; n];
+            kuvvetler.fill(DVec3::ZERO);
 
             for i in 0..n {
                 for j in (i + 1)..n {
