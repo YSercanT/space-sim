@@ -1,3 +1,4 @@
+use macroquad::experimental::coroutines::start_coroutine;
 use macroquad::prelude::*;
 
 mod fizik;
@@ -41,10 +42,25 @@ async fn main() {
         "saturn_ring",
         "stars",
     ];
-    let mut textureler: Vec<Texture2D> = Vec::with_capacity(DOSYALAR.len());
-    for (i, ad) in DOSYALAR.iter().enumerate() {
+    // Yükleme arka planda (coroutine) yürür; ana döngü her karede yazıyı çizer ki
+    // dosya inerken ekran siyaha dönüp titremesin.
+    let yuklenen = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let sayac = yuklenen.clone();
+    let yukleme = start_coroutine(async move {
+        let mut v: Vec<Texture2D> = Vec::with_capacity(DOSYALAR.len());
+        for ad in DOSYALAR {
+            v.push(load_texture(&format!("assets/1k_{ad}.png")).await.unwrap());
+            sayac.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+        v
+    });
+    while !yukleme.is_done() {
         clear_background(BLACK);
-        let yazi = format!("yukleniyor... {}/{}", i + 1, DOSYALAR.len());
+        let yazi = format!(
+            "yukleniyor... {}/{}",
+            (yuklenen.load(std::sync::atomic::Ordering::Relaxed) + 1).min(DOSYALAR.len()),
+            DOSYALAR.len()
+        );
         let olcu = measure_text(&yazi, None, 28, 1.0);
         draw_text(
             &yazi,
@@ -54,8 +70,8 @@ async fn main() {
             GRAY,
         );
         next_frame().await;
-        textureler.push(load_texture(&format!("assets/1k_{ad}.png")).await.unwrap());
     }
+    let mut textureler = yukleme.retrieve().unwrap();
     let arka_plan_texture = textureler.pop().unwrap();
     let halka_texture = textureler.pop().unwrap();
 

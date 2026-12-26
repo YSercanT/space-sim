@@ -116,7 +116,11 @@ cp -r assets dist/
 python3 -m http.server -d dist
 ```
 
-Then open http://localhost:8000. GitHub Actions runs the same steps on every push to `master` and deploys the result to GitHub Pages.
+Then open http://localhost:8000 in your browser.
+
+## Deployment
+
+You don't need to run the web build by hand for the live demo. On every push to `master`, GitHub Actions ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) builds the WebAssembly version, assembles `dist/` and publishes it to [ysercant.github.io/space-sim](https://ysercant.github.io/space-sim/). A separate workflow ([`ci.yml`](.github/workflows/ci.yml)) runs `cargo fmt`, `clippy` and the tests on every push and pull request.
 
 ## Project layout
 
@@ -135,4 +139,4 @@ Then open http://localhost:8000. GitHub Actions runs the same steps on every pus
 
 Rust 2024 · macroquad 0.4 (OpenGL / WebGL) · GLSL ES 1.00 · WebAssembly · GitHub Actions + Pages
 
-Planet textures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0).
+Planet textures: [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); resized from 2K to 1K for this project.

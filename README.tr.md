@@ -116,7 +116,11 @@ cp -r assets dist/
 python3 -m http.server -d dist
 ```
 
-Ardından http://localhost:8000 adresini aç. GitHub Actions, `master`'a her push'ta aynı adımları çalıştırır ve sonucu GitHub Pages'e yayınlar.
+Ardından tarayıcıda http://localhost:8000 adresini aç.
+
+## Yayınlama
+
+Canlı demo için web derlemesini elle yapmana gerek yok. `master`'a her push'ta GitHub Actions ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) WebAssembly sürümünü derler, `dist/` klasörünü hazırlar ve [ysercant.github.io/space-sim](https://ysercant.github.io/space-sim/) adresine yayınlar. Ayrı bir workflow ([`ci.yml`](.github/workflows/ci.yml)) her push ve pull request'te `cargo fmt`, `clippy` ve testleri çalıştırır.
 
 ## Proje yapısı
 
@@ -135,4 +139,4 @@ Ardından http://localhost:8000 adresini aç. GitHub Actions, `master`'a her pus
 
 Rust 2024 · macroquad 0.4 (OpenGL / WebGL) · GLSL ES 1.00 · WebAssembly · GitHub Actions + Pages
 
-Gezegen texture'ları: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0).
+Gezegen texture'ları: [Solar System Scope](https://www.solarsystemscope.com/textures/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) lisanslı; bu proje için 2K'dan 1K'ya küçültüldü.
